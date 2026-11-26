@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head><title>BrightMarts</title>
+<style>
+  body { background: #fdf2f8; font-family: Arial; text-align: center; }
+  .box { background: white; width: 600px; margin: 20px auto; padding: 20px; border-radius: 15px; }
+  button { background: #ec4899; color: white; border: none; padding: 8px 12px; border-radius: 10px; }
+  .low { background: #fee2e2; color: #dc2626; padding: 5px; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <p style="text-align: right;">Logged in as <b>{{ session.user }}</b> | <a href="/logout">Logout</a></p>
+  <br><br>
+<a href="/sales_report"><button>Sales Report</button></a>
+<a href="/low_stock_report"><button>Low Stock Report</button></a>
+<br><br>
+  <h1 style="color:#ec4899;">🧺✨ BrightMarts</h1>
+  <p>Fresh • Fast • Friendly</p>
+
+  <div class="box">
+    <h2>⚠️ LOW STOCK ALERTS - {{ low|length }}</h2>
+    {% for p in low %}
+      <p class="low">{{ p.name }} - Qty: {{ p.qty }} [LOW STOCK]</p>
+    {% endfor %}
+  </div>
+
+  <div class="box">
+    <h2>Add Product</h2>
+    <form action="/add" method="POST">
+      <input name="name" placeholder="Product Name" required>
+      <input name="price" placeholder="Price" required>
+      <input name="qty" placeholder="Qty" required>
+      <button>Add Product</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h2>Product Management</h2>
+    <form method="POST" action="/sell_selected"> 
+    <table border="1" width="100%">
+      <tr><th>Name</th><th>Price</th><th>Qty</th><th>Status</th><th>Action</th></tr>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.name }}</td>
+        <td>R{{ p.price }}</td>
+        <td>{{ p.qty }}</td>
+        <td>{% if p.qty <= p.reorder %}LOW STOCK{% else %}IN STOCK{% endif %}</td>
+   <td>
+  <a href="/edit/{{ p.id }}"><button type="button">Edit</button></a>
+  {% if session['role'] == 'manager' or session['role'] == 'owner' %}
+  <form action="/delete_product/{{ p.id }}" method="POST" style="display:inline;">
+    <button type="submit" formaction="/delete_product/{{ p.id }}" onclick="return confirm('Are you sure you want to delete this product?')">Delete</button>  
+  </form>
+  {% else %}
+    <button type="button" onclick="alert('You do not have authorisation to delete products. Only Manager and Owner can delete products.')">Delete</button>
+  {% endif %}
+
+  <input type="checkbox" name="selected" value="{{ p.id }}">
+  <input type="number" name="qty_{{ p.id }}" value="1" min="1" style="width: 50px;">
+</td>
+      </tr>
+
+      {% endfor %}
+    </table>
+{% if session.get('role') in ['sales', 'owner'] %}
+  <br><button type="submit" onclick="return confirm('Confirm this sale? Click OK to complete sale.')">Sell Selected</button>
+{% endif %}
+</form>
+<br>
+<h3>Suppliers</h3>
+    <p>Fruit and Vege Wholesalers - 012 345 7879</p>
+    <p>Bulk Suppliers SA - 012 432 6545</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<h2>BrightMarts - Reports</h2>
+<p><a href="/">Back to Home</a></p>
+
+<h3>Summary</h3>
+<p><b>Total Stock Value:</b> R{{ total_value }}</p>
+<p><b>Total Items in Stock:</b> {{ total_items }}</p>
+
+<h3>Stock Chart</h3>
+{% for p in products %}
+  {{ p.name }} - {{ p.quantity }} left<br>
+  <div style="background: green; height: 20px; width: {{ p.quantity * 10 }}px; margin-bottom: 10px;"></div>
+{% endfor %}
+
+<h3 style="color: red;">Low Stock Warning!</h3>
+{% if low_stock %}
+  {% for p in low_stock %}
+    <p>⚠️ {{ p.name }} - only {{ p.quantity }} left!</p>
+  {% endfor %}
+{% else %}
+  <p>All good, no low stock!</p>
+{% endif %}
